@@ -1,0 +1,24 @@
+@model CleanArchMvc.Application.DTOs.CategoryDTO
+
+@{
+    ViewData["Title"] = "Detalhes da Categoria";
+}
+
+<div class="page-header">
+    <h2>Detalhes da Categoria</h2>
+    <div class="page-header-actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+        <a asp-action="Index" class="btn btn-ghost">Voltar</a>
+    </div>
+</div>
+
+<div class="detail-card">
+    <div class="detail-row">
+        <div class="detail-label">Código</div>
+        <div class="detail-value">@Model.Id</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">Nome</div>
+        <div class="detail-value">@Model.Name</div>
+    </div>
+</div>

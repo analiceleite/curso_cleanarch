@@ -1,0 +1,79 @@
+@model IEnumerable<CleanArchMvc.Application.DTOs.CategoryDTO>
+
+@{
+    ViewData["Title"] = "Categorias";
+
+    var searchTerm = Context.Request.Query["search"].ToString();
+    var filtered = Model;
+    if (!string.IsNullOrWhiteSpace(searchTerm))
+    {
+        filtered = Model.Where(c => c.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+    }
+}
+
+<div class="page-header">
+    <h2>Categorias</h2>
+    <div class="page-header-actions">
+        <a asp-action="Create" class="btn btn-primary">Nova Categoria</a>
+    </div>
+</div>
+
+<div class="table-container">
+    <div class="table-toolbar">
+        <div class="table-search">
+            <form method="get" style="display:flex;gap:var(--space-sm);width:100%">
+                <input type="text" name="search" placeholder="Buscar por nome..." value="@searchTerm" />
+                @if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    <a asp-action="Index" class="btn btn-ghost btn-sm">Limpar</a>
+                }
+            </form>
+        </div>
+        <span class="text-muted" style="font-size:var(--font-size-xs);white-space:nowrap">
+            @filtered.Count() registro(s)
+        </span>
+    </div>
+
+    @if (!filtered.Any() && !string.IsNullOrWhiteSpace(searchTerm))
+    {
+        <div class="table-empty">
+            <h3>Nenhum resultado encontrado</h3>
+            <p>Nenhuma categoria corresponde ao filtro "<strong>@searchTerm</strong>".</p>
+            <a asp-action="Index" class="btn btn-secondary">Limpar filtros</a>
+        </div>
+    }
+    else if (!filtered.Any())
+    {
+        <div class="table-empty">
+            <h3>Nenhuma categoria cadastrada</h3>
+            <p>Adicione sua primeira categoria para começar a organizar seus produtos.</p>
+            <a asp-action="Create" class="btn btn-primary">Nova Categoria</a>
+        </div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th style="width:200px;text-align:right">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in filtered)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td class="actions-cell">
+                            <div class="btn-group">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary btn-sm">Editar</a>
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">Detalhes</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Excluir</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

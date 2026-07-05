@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-header">
+    <h2>Dashboard</h2>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-lg)">
+    <div style="background:var(--color-bg-card);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-lg);box-shadow:var(--shadow-sm)">
+        <div style="font-size:var(--font-size-xs);font-weight:var(--font-weight-medium);color:var(--color-text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:var(--space-sm)">Categorias</div>
+        <div style="font-size:var(--font-size-2xl);font-weight:var(--font-weight-bold);color:var(--color-text)">—</div>
+        <div style="margin-top:var(--space-md)">
+            <a asp-controller="Categories" asp-action="Index" class="btn btn-secondary btn-sm">Gerenciar</a>
+        </div>
+    </div>
+</div>

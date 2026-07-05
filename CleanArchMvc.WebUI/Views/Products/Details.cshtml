@@ -1,0 +1,53 @@
+@model CleanArchMvc.Application.DTOs.ProductDTO
+
+@{
+    ViewData["Title"] = "Detalhes do Produto";
+}
+
+<div class="page-header">
+    <h2>Detalhes do Produto</h2>
+    <div class="page-header-actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+        <a asp-action="Index" class="btn btn-ghost">Voltar</a>
+    </div>
+</div>
+
+<div class="detail-card">
+    <div class="detail-row">
+        <div class="detail-label">Código</div>
+        <div class="detail-value">@Model.Id</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">Nome</div>
+        <div class="detail-value">@Model.Name</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">Descrição</div>
+        <div class="detail-value">@Model.Description</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">Preço</div>
+        <div class="detail-value">@Model.Price.ToString("C2")</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">Estoque</div>
+        <div class="detail-value">
+            @if (Model.Stock <= 5)
+            {
+                <span class="badge badge-danger">@Model.Stock</span>
+            }
+            else
+            {
+                @Model.Stock
+            }
+        </div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">Imagem</div>
+        <div class="detail-value">@(string.IsNullOrEmpty(Model.Image) ? "—" : Model.Image)</div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-label">Categoria</div>
+        <div class="detail-value">@(Model.category?.Name ?? "—")</div>
+    </div>
+</div>
