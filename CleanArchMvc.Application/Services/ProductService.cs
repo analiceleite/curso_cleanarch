@@ -1,61 +1,57 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using AutoMapper;
 using CleanArchMvc.Application.DTOs;
 using CleanArchMvc.Application.Interfaces;
-using CleanArchMvc.Domain.Entities;
-using CleanArchMvc.Domain.Interfaces;
+using CleanArchMvc.Application.Products.Commands;
+using CleanArchMvc.Application.Products.Queries;
+using MediatR;
 
 namespace CleanArchMvc.Application.Services
 {
     public class ProductService : IProductService
     {
-        private readonly IProductRepository _productRepository;
+        private readonly IMediator _mediator;
         private readonly IMapper _mapper;
 
-        public ProductService(IProductRepository productRepository, IMapper mapper)
+        public ProductService(IMediator mediator, IMapper mapper)
         {
-            _productRepository = productRepository;
+            _mediator = mediator;
             _mapper = mapper;
         }
 
         public async Task<ProductDTO> GetByIdAsync(int? id)
         {
-            var productEntity = await _productRepository.GetByIdAsync(id);
-            return _mapper.Map<ProductDTO>(productEntity);
+            var query = new GetProductByIdQuery(id.Value);
+            return await _mediator.Send(query);
         }
 
         public async Task<ProductDTO> GetProductCategoryAsync(int? id)
         {
-            var productEntity = await _productRepository.GetProductCategoryAsync(id);
-            return _mapper.Map<ProductDTO>(productEntity);
+            var query = new GetProductByIdQuery(id.Value);
+            return await _mediator.Send(query);
         }
 
         public async Task<IEnumerable<ProductDTO>> GetProductsAsync()
         {
-            var productEntity = await _productRepository.GetProductsAsync();
-            return _mapper.Map<IEnumerable<ProductDTO>>(productEntity);
+            var query = new GetProductsQuery();
+            return await _mediator.Send(query);
         }
 
         public async Task AddAsync(ProductDTO productDTO)
         {
-            var productEntity = _mapper.Map<Product>(productDTO);
-            await _productRepository.CreateAsync(productEntity);
+            var command = _mapper.Map<ProductCreateCommand>(productDTO);
+            await _mediator.Send(command);
         }
 
         public async Task RemoveAsync(int? id)
         {
-            var productEntity = await _productRepository.GetByIdAsync(id);
-            await _productRepository.RemoveAsync(productEntity);
+            var command = new ProductRemoveCommand(id.Value);
+            await _mediator.Send(command);
         }
 
         public async Task UpdateAsync(ProductDTO productDTO)
         {
-            var productEntity = _mapper.Map<Product>(productDTO);
-            await _productRepository.UpdateAsync(productEntity);
+            var command = _mapper.Map<ProductUpdateCommand>(productDTO);
+            await _mediator.Send(command);
         }
     }
 }

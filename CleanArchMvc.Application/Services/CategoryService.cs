@@ -1,70 +1,51 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using AutoMapper;
+using CleanArchMvc.Application.Categories.Commands;
+using CleanArchMvc.Application.Categories.Queries;
 using CleanArchMvc.Application.DTOs;
 using CleanArchMvc.Application.Interfaces;
-using CleanArchMvc.Domain.Entities;
-using CleanArchMvc.Domain.Interfaces;
-
-//* Application Service (Casos de Uso)
-//*
-//* Esta camada orquestra o fluxo entre o Controller (WebUI) e o banco (Infra.Data).
-//* Ela NÃO sabe nada sobre HTTP, HTML, JSON ou SQL.
-//*
-//* Responsabilidades:
-//*   1. Receber DTOs vindos do Controller (dados já validados)
-//*   2. Mapear DTO → Entidade do Domínio (via AutoMapper)
-//*   3. Chamar o Repository (Infra.Data) para persistir/buscar dados
-//*   4. Mapear Entidade → DTO para devolver ao Controller
-//*   5. Aplicar regras de negócio ANTES de salvar (se houver)
-//*
-//* Regra de ouro: o Controller NUNCA vê uma entidade do Domain.
-//* Ele só negocia com DTOs e ViewModels.
+using MediatR;
 
 namespace CleanArchMvc.Application.Services
 {
     public class CategoryService : ICategoryService
     {
-        private readonly ICategoryRepository _categoryRepository;
+        private readonly IMediator _mediator;
         private readonly IMapper _mapper;
 
-        public CategoryService(ICategoryRepository categoryRepository, IMapper mapper)
+        public CategoryService(IMediator mediator, IMapper mapper)
         {
-            _categoryRepository = categoryRepository;
+            _mediator = mediator;
             _mapper = mapper;
         }
 
         public async Task<CategoryDTO> GetByIdAsync(int? id)
         {
-            var categoryEntity = await _categoryRepository.GetByIdAsync(id);
-            return _mapper.Map<CategoryDTO>(categoryEntity);
+            var query = new GetCategoryByIdQuery(id.Value);
+            return await _mediator.Send(query);
         }
 
         public async Task<IEnumerable<CategoryDTO>> GetCategoriesAsync()
         {
-            var categoriesEntity = await _categoryRepository.GetCategoriesAsync();
-            return _mapper.Map<IEnumerable<CategoryDTO>>(categoriesEntity);
+            var query = new GetCategoriesQuery();
+            return await _mediator.Send(query);
         }
 
         public async Task AddAsync(CategoryDTO categoryDTO)
         {
-            var categoryEntity = _mapper.Map<Category>(categoryDTO);
-            await _categoryRepository.CreateAsync(categoryEntity);
+            var command = _mapper.Map<CategoryCreateCommand>(categoryDTO);
+            await _mediator.Send(command);
         }
 
         public async Task RemoveAsync(int? id)
         {
-            var categoryEntity = await _categoryRepository.GetByIdAsync(id);
-            await _categoryRepository.RemoveAsync(categoryEntity);
+            var command = new CategoryRemoveCommand(id.Value);
+            await _mediator.Send(command);
         }
 
         public async Task UpdateAsync(CategoryDTO categoryDTO)
         {
-            var categoryEntity = _mapper.Map<Category>(categoryDTO);
-            await _categoryRepository.UpdateAsync(categoryEntity);
+            var command = _mapper.Map<CategoryUpdateCommand>(categoryDTO);
+            await _mediator.Send(command);
         }
     }
 }
